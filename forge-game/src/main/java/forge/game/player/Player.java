@@ -1395,6 +1395,10 @@ public class Player extends GameEntity implements Comparable<Player> {
         else if (zoneType == ZoneType.Flashback) {
             return getCardsActivatableInExternalZones(true);
         }
+        else if (zoneType == ZoneType.Sideboard && game.getRules().isCenturion()) {
+            // Centurion 1200.2: the lessonboard is reachable only by Learn, which reads the zone directly
+            return CardCollection.EMPTY;
+        }
 
         PlayerZone zone = getZone(zoneType);
         return zone == null ? CardCollection.EMPTY : zone.getCards(filterOutPhasedOut);
@@ -1444,7 +1448,9 @@ public class Player extends GameEntity implements Comparable<Player> {
         cl.addAll(getZone(ZoneType.Library).getCardsPlayerCanActivate(this));
         if (includeCommandZone) {
             cl.addAll(getZone(ZoneType.Command).getCardsPlayerCanActivate(this));
-            cl.addAll(getZone(ZoneType.Sideboard).getCardsPlayerCanActivate(this));
+            if (!game.getRules().isCenturion()) {
+                cl.addAll(getZone(ZoneType.Sideboard).getCardsPlayerCanActivate(this));
+            }
         }
 
         //External activatables from all opponents
@@ -2952,6 +2958,13 @@ public class Player extends GameEntity implements Comparable<Player> {
     public int getCommanderCast(Card commander) {
         return commanderCast.getOrDefault(commander, 0);
     }
+    public int getCommanderTaxCasts(Card commander) {
+        // Centurion 1100: partners share one tax; Background pairs keep their own
+        if (game.getRules().isCenturion() && commanders.stream().noneMatch(c -> c.getType().hasSubtype("Background"))) {
+            return getTotalCommanderCast();
+        }
+        return getCommanderCast(commander);
+    }
     public void incCommanderCast(Card commander) {
         commanderCast.merge(commander, 1, Integer::sum);
         getView().updateCommanderCast(this, commander);
@@ -3243,7 +3256,7 @@ public class Player extends GameEntity implements Comparable<Player> {
 
         game.getAction().checkStaticAbilities(false);
 
-        for (final Card c : getCardsIn(ZoneType.Sideboard)) {
+        for (final Card c : getZone(ZoneType.Sideboard).getCards()) {
             for (KeywordInterface inst : c.getKeywords(Keyword.COMPANION)) {
                 if (!(inst instanceof Companion kwInstance)) {
                     continue;

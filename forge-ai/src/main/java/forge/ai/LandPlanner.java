@@ -263,7 +263,7 @@ public final class LandPlanner {
             if (c.isCommander() && !c.isLand()) {
                 int tax = 0;
                 try {
-                    tax = 2 * ai.getCommanderCast(c);
+                    tax = 2 * ai.getCommanderTaxCasts(c);
                 } catch (final RuntimeException e) {
                     tax = 0;
                 }
