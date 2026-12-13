@@ -9,6 +9,7 @@ public class GameRules {
     private boolean orderCombatants;
     private int poisonCountersToLose = 10; // is commonly 10, but turns into 15 for 2HG
     private int commanderDamageToLose = 21;
+    private boolean centurion;
     private int gamesPerMatch = 3;
     private int gamesToWinMatch = 2;
     private boolean playForAnte = false;
@@ -68,6 +69,13 @@ public class GameRules {
     }
     public void setCommanderDamageToLose(final int amount) {
         this.commanderDamageToLose = amount;
+    }
+
+    public boolean isCenturion() {
+        return centurion;
+    }
+    public void setCenturion(final boolean centurion) {
+        this.centurion = centurion;
     }
 
     public int getGamesPerMatch() {
